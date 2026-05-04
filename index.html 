@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Домашняя работа · Урок 1 · FBO English</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D1B2A;
+  --navy2:#1B2B3B;
+  --teal:#0EA5B0;
+  --teal2:#06D6E3;
+  --gold:#F4B942;
+  --white:#FFFFFF;
+  --off:#F7F9FC;
+  --ink:#0D1B2A;
+  --muted:#6B7A8D;
+  --border:#E3E8F0;
+  --green:#10B981;
+  --green-bg:#ECFDF5;
+  --red:#EF4444;
+  --red-bg:#FEF2F2;
+  --card-r:20px;
+  --shadow:0 8px 40px rgba(13,27,42,0.10);
+}
+body{font-family:'Outfit',sans-serif;background:var(--off);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 800px 600px at 100% -10%,rgba(14,165,176,0.08),transparent 55%),
+  radial-gradient(ellipse 600px 500px at -10% 100%,rgba(244,185,66,0.06),transparent 55%);z-index:0}
+
+.wrap{max-width:700px;margin:0 auto;padding:0 16px 80px;position:relative;z-index:1}
+
+/* ─── HERO ─── */
+.hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 60%,#1a3550 100%);
+  border-radius:0 0 28px 28px;margin:0 -16px 28px;
+  padding:36px 36px 32px;color:white;position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;top:-80px;right:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,176,0.15),transparent 65%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-60px;left:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(244,185,66,0.1),transparent 65%);pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;position:relative;z-index:2;flex-wrap:wrap;gap:10px}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;padding:6px 16px;border-radius:100px}
+.hero-hw{background:rgba(244,185,66,0.15);border:1px solid rgba(244,185,66,0.3);color:var(--gold);font-size:11px;font-weight:700;padding:6px 14px;border-radius:100px;letter-spacing:1px}
+.hero h1{font-size:clamp(24px,5vw,36px);font-weight:800;line-height:1.15;margin-bottom:8px;position:relative;z-index:2}
+.hero h1 em{font-style:normal;color:var(--teal2)}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;position:relative;z-index:2;font-weight:400;max-width:460px}
+.hw-meta{display:flex;gap:16px;margin-top:20px;flex-wrap:wrap;position:relative;z-index:2}
+.hw-pill{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.55)}
+.hw-pill-icon{font-size:13px}
+
+/* ─── SECTION HEADER ─── */
+.section-head{margin:28px 0 16px;display:flex;align-items:center;gap:12px}
+.section-num{width:32px;height:32px;border-radius:10px;background:var(--navy);color:white;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.section-info h2{font-size:17px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.section-info p{font-size:12px;color:var(--muted)}
+.section-badge{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;background:rgba(14,165,176,0.1);color:var(--teal);border:1px solid rgba(14,165,176,0.2);padding:4px 12px;border-radius:100px;white-space:nowrap}
+
+/* ─── FLASHCARDS ─── */
+.cards-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cards-counter{font-size:13px;font-weight:700;color:var(--muted)}
+.cards-dots{display:flex;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:all .3s}
+.dot.active{background:var(--teal);transform:scale(1.3)}
+.dot.done{background:var(--green)}
+
+.card-scene{perspective:1000px;margin-bottom:14px;cursor:pointer;user-select:none}
+.card-3d{width:100%;transition:transform 0.55s cubic-bezier(0.34,1.4,0.64,1);transform-style:preserve-3d;position:relative}
+.card-3d.flipped{transform:rotateY(180deg)}
+.card-face{
+  background:white;border-radius:var(--card-r);
+  box-shadow:var(--shadow);border:1px solid var(--border);
+  padding:36px 28px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:200px;text-align:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.card-back{
+  position:absolute;inset:0;
+  transform:rotateY(180deg);
+  background:linear-gradient(135deg,var(--navy),var(--navy2));
+  color:white;border-radius:var(--card-r);
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 28px;text-align:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.card-type-tag{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;padding:4px 12px;border-radius:100px}
+.card-face .card-type-tag{background:rgba(14,165,176,0.1);color:var(--teal)}
+.card-back .card-type-tag{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)}
+.card-en{font-family:'Lora',serif;font-size:clamp(22px,5vw,34px);font-weight:600;color:var(--ink);margin-bottom:8px;line-height:1.2}
+.card-hint{font-size:11px;color:var(--muted);font-style:italic;margin-bottom:4px}
+.card-tap{font-size:11px;color:var(--teal);font-weight:600;margin-top:10px;display:flex;align-items:center;gap:4px}
+.card-ru{font-family:'Lora',serif;font-size:clamp(20px,4vw,28px);font-weight:400;color:white;margin-bottom:10px;line-height:1.25}
+.card-example{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6;font-style:italic;max-width:280px}
+.card-example strong{color:var(--teal2);font-style:normal}
+
+.cards-btns{display:flex;gap:10px}
+.card-btn{flex:1;padding:13px;border-radius:13px;border:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-prev{background:var(--border);color:var(--muted)}
+.btn-prev:hover{background:#d0d7e2;color:var(--ink)}
+.btn-next{background:var(--teal);color:white;box-shadow:0 4px 16px rgba(14,165,176,0.3)}
+.btn-next:hover{background:#0b8f99;transform:translateY(-1px)}
+.btn-shuffle{background:rgba(244,185,66,0.1);border:1px solid rgba(244,185,66,0.3);color:var(--gold);padding:13px 18px;border-radius:13px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-shuffle:hover{background:rgba(244,185,66,0.2)}
+
+/* ─── TASK CARD ─── */
+.task{background:white;border-radius:var(--card-r);padding:24px 26px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:12px;position:relative;overflow:hidden}
+.task::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;background:var(--teal)}
+.task-num{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.task-q{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px;line-height:1.35}
+.task-hint{font-size:12px;color:var(--muted);margin-bottom:16px;font-style:italic}
+.task-source{background:rgba(14,165,176,0.07);border:1px solid rgba(14,165,176,0.15);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+.task-input{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:12px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:500;color:var(--ink);outline:none;transition:all .2s;background:white}
+.task-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,165,176,0.1)}
+.task-input::placeholder{color:#c0c8d4}
+.task-input.ok{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.task-input.no{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.task-input:disabled{cursor:default}
+
+.task-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.task-opt{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;background:white;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;color:var(--ink);text-align:left;width:100%}
+.task-opt:hover:not(.locked){border-color:var(--teal);background:rgba(14,165,176,0.04)}
+.task-opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.task-opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.task-opt.reveal{border-color:var(--green);background:var(--green-bg);color:var(--green);opacity:0.65}
+.task-opt.locked{cursor:default}
+.opt-ball{width:26px;height:26px;border-radius:8px;background:rgba(14,165,176,0.1);color:var(--teal);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.task-opt.correct .opt-ball{background:var(--green);color:white}
+.task-opt.wrong .opt-ball{background:var(--red);color:white}
+.task-opt.reveal .opt-ball{background:var(--green);color:white}
+
+.task-check{background:var(--navy);color:white;border:none;padding:11px 22px;border-radius:11px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:2px}
+.task-check:hover{background:#1B2B3B;transform:translateY(-1px)}
+.task-check:disabled{opacity:0.35;cursor:default;transform:none}
+
+.task-fb{display:none;border-radius:12px;padding:12px 16px;margin-top:12px;align-items:flex-start;gap:10px;animation:popUp .35s cubic-bezier(0.34,1.56,0.64,1) both}
+.task-fb.show{display:flex}
+.task-fb.ok-fb{background:var(--green-bg);border:1px solid rgba(16,185,129,0.2)}
+.task-fb.no-fb{background:var(--red-bg);border:1px solid rgba(239,68,68,0.2)}
+.fb-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.fb-body strong{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.fb-body span{font-size:12px;line-height:1.55}
+.ok-fb .fb-body strong{color:var(--green)}
+.ok-fb .fb-body span{color:#065F46}
+.no-fb .fb-body strong{color:var(--red)}
+.no-fb .fb-body span{color:#7F1D1D}
+
+.task-done-badge{display:none;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--green);margin-top:10px}
+.task-done-badge.show{display:flex}
+
+@keyframes popUp{from{opacity:0;transform:scale(0.92)}to{opacity:1;transform:scale(1)}}
+
+/* ─── PROGRESS TRACKER ─── */
+.tracker{background:white;border-radius:var(--card-r);padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:12px}
+.tracker-title{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.progress-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:480px){.progress-grid{grid-template-columns:repeat(2,1fr)}}
+.pg-item{background:var(--off);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;transition:all .3s}
+.pg-item.done{background:var(--green-bg);border-color:rgba(16,185,129,0.25)}
+.pg-icon{font-size:22px;margin-bottom:4px}
+.pg-label{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
+.pg-item.done .pg-label{color:var(--green)}
+.overall-bar{margin-top:16px}
+.ob-label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.ob-track{height:8px;background:var(--border);border-radius:10px;overflow:hidden}
+.ob-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--teal2));border-radius:10px;transition:width .6s cubic-bezier(0.34,1.56,0.64,1)}
+
+/* ─── SPEAKING TASK ─── */
+.speaking-card{background:linear-gradient(135deg,var(--navy),#1a3550);border-radius:var(--card-r);padding:26px;color:white;box-shadow:var(--shadow)}
+.speaking-tag{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:10px}
+.speaking-title{font-size:18px;font-weight:800;margin-bottom:6px}
+.speaking-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:20px;line-height:1.55}
+.speaking-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.sp-step{display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 14px}
+.sp-num{width:26px;height:26px;border-radius:8px;background:var(--teal);color:white;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sp-text{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.5}
+.sp-text strong{color:var(--teal2);font-weight:700}
+.speaking-check{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 14px}
+.sp-check-label{font-size:12px;color:rgba(255,255,255,0.5);margin-right:auto}
+.sp-cb{width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,0.2);cursor:pointer;transition:all .2s;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.sp-cb.checked{background:var(--green);border-color:var(--green)}
+.sp-cb-icon{display:none;color:white;font-size:13px;font-weight:800}
+.sp-cb.checked .sp-cb-icon{display:block}
+
+/* ─── CONFETTI ─── */
+.cf-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.cf-p{position:fixed;top:-16px;animation:cffall 3s ease-in forwards}
+@keyframes cffall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(110vh) rotate(520deg)}}
+
+/* ─── FOOTER ─── */
+.footer{text-align:center;padding:24px 0 8px;font-size:12px;color:var(--muted)}
+.footer strong{color:var(--teal)}
+</style>
+</head>
+<body>
+
+<div class="cf-wrap" id="cfWrap"></div>
+
+<div class="wrap">
+
+<!-- ─── HERO ─── -->
+<div class="hero">
+  <div class="hero-top">
+    <div class="hero-badge">🎓 FBO English · Алан</div>
+    <div class="hero-hw">📚 Домашняя работа</div>
+  </div>
+  <h1>Урок 1: <em>Introducing Yourself</em></h1>
+  <p class="hero-sub">Три блока, 15–20 минут. Карточки → Задания → Говорение. Сделай дома до следующего урока!</p>
+  <div class="hw-meta">
+    <div class="hw-pill"><span class="hw-pill-icon">🃏</span> 10 карточек</div>
+    <div class="hw-pill"><span class="hw-pill-icon">✏️</span> 6 заданий</div>
+    <div class="hw-pill"><span class="hw-pill-icon">🗣️</span> 1 speaking</div>
+    <div class="hw-pill"><span class="hw-pill-icon">⏱</span> ~20 минут</div>
+  </div>
+</div>
+
+<!-- ─── TRACKER ─── -->
+<div class="tracker">
+  <div class="tracker-title">📊 Твой прогресс</div>
+  <div class="progress-grid">
+    <div class="pg-item" id="pg0"><div class="pg-icon">🃏</div><div class="pg-label">Карточки<br>пройдены</div></div>
+    <div class="pg-item" id="pg1"><div class="pg-icon">✏️</div><div class="pg-label">Задание 1<br>выполнено</div></div>
+    <div class="pg-item" id="pg2"><div class="pg-icon">✏️</div><div class="pg-label">Задание 2<br>выполнено</div></div>
+    <div class="pg-item" id="pg3"><div class="pg-icon">✏️</div><div class="pg-label">Задание 3<br>выполнено</div></div>
+    <div class="pg-item" id="pg4"><div class="pg-icon">✏️</div><div class="pg-label">Задание 4<br>выполнено</div></div>
+    <div class="pg-item" id="pg5"><div class="pg-icon">🗣️</div><div class="pg-label">Speaking<br>сделано</div></div>
+  </div>
+  <div class="overall-bar">
+    <div class="ob-label"><span>Общий прогресс</span><span id="pctLabel">0%</span></div>
+    <div class="ob-track"><div class="ob-fill" id="obFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ─── SECTION 1: FLASHCARDS ─── -->
+<div class="section-head">
+  <div class="section-num">1</div>
+  <div class="section-info">
+    <h2>Флеш-карточки</h2>
+    <p>Нажми на карточку — увидишь перевод</p>
+  </div>
+  <div class="section-badge">Spaced Repetition</div>
+</div>
+
+<div class="cards-nav">
+  <span class="cards-counter" id="cardCounter">1 / 10</span>
+  <div class="cards-dots" id="cardDots"></div>
+</div>
+
+<div class="card-scene" onclick="flipCard()">
+  <div class="card-3d" id="card3d">
+    <div class="card-face" id="cardFront">
+      <div class="card-type-tag" id="cardTag">🇬🇧 Английский → Русский</div>
+      <div class="card-en" id="cardEn">I am a student.</div>
+      <div class="card-hint" id="cardHint">Утвердительное предложение</div>
+      <div class="card-tap">👆 Нажми чтобы увидеть перевод</div>
+    </div>
+    <div class="card-back">
+      <div class="card-type-tag">🇷🇺 Перевод</div>
+      <div class="card-ru" id="cardRu">Я студент.</div>
+      <div class="card-example" id="cardEx"></div>
+      <div class="card-tap" style="color:rgba(255,255,255,0.4);margin-top:14px">👆 Нажми снова чтобы вернуть</div>
+    </div>
+  </div>
+</div>
+
+<div class="cards-btns">
+  <button class="card-btn btn-prev" onclick="prevCard()">← Назад</button>
+  <button class="btn-shuffle" onclick="shuffleCards()">🔀 Перемешать</button>
+  <button class="card-btn btn-next" onclick="nextCard()">Далее →</button>
+</div>
+
+<!-- ─── SECTION 2: TASKS ─── -->
+<div class="section-head" style="margin-top:36px">
+  <div class="section-num">2</div>
+  <div class="section-info">
+    <h2>Письменные задания</h2>
+    <p>Выполни каждое задание и получи объяснение</p>
+  </div>
+  <div class="section-badge">6 заданий</div>
+</div>
+
+<!-- TASK 1: MC -->
+<div class="task" id="task1">
+  <div class="task-num">✏️ Задание 1 · Выбери правильный вариант</div>
+  <div class="task-q">Как правильно написать "Её зовут Сауле"?</div>
+  <div class="task-hint">💡 Possessive adjective: my / your / his / her / our / their</div>
+  <div class="task-opts" id="t1opts">
+    <button class="task-opt" onclick="checkMC('t1',0,1,'t1opts','fb1','pg1')"><span class="opt-ball">A</span> His name is Saule.</button>
+    <button class="task-opt" onclick="checkMC('t1',1,1,'t1opts','fb1','pg1')"><span class="opt-ball">B</span> Her name is Saule.</button>
+    <button class="task-opt" onclick="checkMC('t1',2,1,'t1opts','fb1','pg1')"><span class="opt-ball">C</span> My name is Saule.</button>
+    <button class="task-opt" onclick="checkMC('t1',3,1,'t1opts','fb1','pg1')"><span class="opt-ball">D</span> Their name is Saule.</button>
+  </div>
+  <div class="task-fb" id="fb1"></div>
+  <div class="task-done-badge" id="done1">✅ Выполнено!</div>
+</div>
+
+<!-- TASK 2: MC -->
+<div class="task" id="task2">
+  <div class="task-num">✏️ Задание 2 · Выбери правильный вариант</div>
+  <div class="task-q">Выбери правильный вопрос: "Ты из Алматы?"</div>
+  <div class="task-hint">💡 Вопрос: To Be + Subject + дополнение?</div>
+  <div class="task-opts" id="t2opts">
+    <button class="task-opt" onclick="checkMC('t2',0,2,'t2opts','fb2','pg2')"><span class="opt-ball">A</span> You are from Almaty?</button>
+    <button class="task-opt" onclick="checkMC('t2',1,2,'t2opts','fb2','pg2')"><span class="opt-ball">B</span> Is you from Almaty?</button>
+    <button class="task-opt" onclick="checkMC('t2',2,2,'t2opts','fb2','pg2')"><span class="opt-ball">C</span> Are you from Almaty?</button>
+    <button class="task-opt" onclick="checkMC('t2',3,2,'t2opts','fb2','pg2')"><span class="opt-ball">D</span> Where you from Almaty?</button>
+  </div>
+  <div class="task-fb" id="fb2"></div>
+  <div class="task-done-badge" id="done2">✅ Выполнено!</div>
+</div>
+
+<!-- TASK 3: TRANSFORM -->
+<div class="task" id="task3">
+  <div class="task-num">🔄 Задание 3 · Преобразование</div>
+  <div class="task-q">Сделай предложение отрицательным:</div>
+  <div class="task-hint">💡 Добавь "not" после глагола To Be</div>
+  <div class="task-source">📝 She is a teacher.</div>
+  <input class="task-input" id="in3" placeholder="Напиши отрицательную форму..." onkeydown="if(event.key==='Enter')checkInput('in3',['She is not a teacher.','She isn\'t a teacher.'],'fb3','pg3','done3')">
+  <button class="task-check" onclick="checkInput('in3',['She is not a teacher.','She isn\'t a teacher.'],'fb3','pg3','done3')">Проверить ✓</button>
+  <div class="task-fb" id="fb3"></div>
+  <div class="task-done-badge" id="done3">✅ Выполнено!</div>
+</div>
+
+<!-- TASK 4: TRANSFORM -->
+<div class="task" id="task4">
+  <div class="task-num">🔄 Задание 4 · Преобразование</div>
+  <div class="task-q">Переведи на английский:</div>
+  <div class="task-hint">💡 "Мы" = We. To Be для We = are</div>
+  <div class="task-source">📝 Мы из Казахстана.</div>
+  <input class="task-input" id="in4" placeholder="We ..." onkeydown="if(event.key==='Enter')checkInput('in4',['We are from Kazakhstan.','we are from kazakhstan'],'fb4','pg4','done4')">
+  <button class="task-check" onclick="checkInput('in4',['We are from Kazakhstan.'],'fb4','pg4','done4')">Проверить ✓</button>
+  <div class="task-fb" id="fb4"></div>
+  <div class="task-done-badge" id="done4">✅ Выполнено!</div>
+</div>
+
+<!-- TASK 5: TRANSFORM -->
+<div class="task" id="task5">
+  <div class="task-num">🔄 Задание 5 · Преобразование</div>
+  <div class="task-q">Преобразуй в вопрос и ответь "Да":</div>
+  <div class="task-hint">💡 Вопрос + краткий ответ: Yes, ...</div>
+  <div class="task-source">📝 He is a manager.</div>
+  <input class="task-input" id="in5" placeholder="Is he a manager? Yes, ..." onkeydown="if(event.key==='Enter')checkInput('in5',['Is he a manager? Yes, he is.','Is he a manager? Yes he is.'],'fb5','pg4','done5')">
+  <button class="task-check" onclick="checkInput('in5',['Is he a manager? Yes, he is.','Is he a manager? Yes he is.'],'fb5','pg4','done5')">Проверить ✓</button>
+  <div class="task-fb" id="fb5"></div>
+  <div class="task-done-badge" id="done5">✅ Выполнено!</div>
+</div>
+
+<!-- TASK 6: MATCH (MC) -->
+<div class="task" id="task6">
+  <div class="task-num">🔗 Задание 6 · Выбери правильный вариант</div>
+  <div class="task-q">Какой ответ правильный на вопрос: "Are you tired?"</div>
+  <div class="task-hint">💡 Short answer: Yes/No + Subject + To Be</div>
+  <div class="task-opts" id="t6opts">
+    <button class="task-opt" onclick="checkMC('t6',0,1,'t6opts','fb6','pg5')"><span class="opt-ball">A</span> Yes, I'm. I am tired.</button>
+    <button class="task-opt" onclick="checkMC('t6',1,1,'t6opts','fb6','pg5')"><span class="opt-ball">B</span> No, I am not. I'm not tired.</button>
+    <button class="task-opt" onclick="checkMC('t6',2,1,'t6opts','fb6','pg5')"><span class="opt-ball">C</span> No, I aren't tired.</button>
+    <button class="task-opt" onclick="checkMC('t6',3,1,'t6opts','fb6','pg5')"><span class="opt-ball">D</span> Yes, am I.</button>
+  </div>
+  <div class="task-fb" id="fb6"></div>
+  <div class="task-done-badge" id="done6">✅ Выполнено!</div>
+</div>
+
+<!-- ─── SECTION 3: SPEAKING ─── -->
+<div class="section-head" style="margin-top:36px">
+  <div class="section-num">3</div>
+  <div class="section-info">
+    <h2>Speaking Task</h2>
+    <p>Говорение — самое важное! Сделай устно.</p>
+  </div>
+  <div class="section-badge">🗣️ Обязательно</div>
+</div>
+
+<div class="speaking-card">
+  <div class="speaking-tag">🎤 Домашнее задание · Speaking</div>
+  <div class="speaking-title">Познакомься с кем-нибудь по-английски</div>
+  <div class="speaking-sub">Найди любого человека дома или на работе — и проведи диалог на английском. Это займёт 2 минуты.</div>
+
+  <div class="speaking-steps">
+    <div class="sp-step">
+      <div class="sp-num">1</div>
+      <div class="sp-text">Начни разговор: <strong>"Hi! My name is ___. Nice to meet you!"</strong></div>
+    </div>
+    <div class="sp-step">
+      <div class="sp-num">2</div>
+      <div class="sp-text">Задай 3 вопроса: <strong>"Where are you from? How old are you? What do you do?"</strong></div>
+    </div>
+    <div class="sp-step">
+      <div class="sp-num">3</div>
+      <div class="sp-text">Расскажи о себе: <strong>"I am from ___, I am ___ years old, I work at FBO Airport."</strong></div>
+    </div>
+    <div class="sp-step">
+      <div class="sp-num">4</div>
+      <div class="sp-text">Заверши: <strong>"Nice to meet you! Goodbye!"</strong> — и отметь галочку ниже ✓</div>
+    </div>
+  </div>
+
+  <div class="speaking-check">
+    <div class="sp-check-label">Я выполнил(а) speaking task</div>
+    <div class="sp-cb" id="spCb" onclick="toggleSpeaking()"><span class="sp-cb-icon">✓</span></div>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer">
+  Сделано с ❤️ для группы FBO · Преподаватель <strong>Алан</strong><br>
+  <span style="opacity:0.6">Brought to you by science: Ebbinghaus (1885) · Swain (1985)</span>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ─── FLASHCARDS DATA ───
+const CARDS = [
+  {en:"I am a student.",ru:"Я студент.",hint:"Утвердительное предложение",ex:"Short form: <strong>I'm a student.</strong>"},
+  {en:"What's your name?",ru:"Как тебя зовут?",hint:"Ключевой вопрос для знакомства",ex:"Answer: <strong>My name is Alan.</strong> / <strong>I'm Alan.</strong>"},
+  {en:"Where are you from?",ru:"Откуда ты?",hint:"Вопрос о происхождении",ex:"Answer: <strong>I'm from Kazakhstan.</strong>"},
+  {en:"She is not a teacher.",ru:"Она не учительница.",hint:"Отрицательная форма с 'not'",ex:"Short form: <strong>She isn't a teacher.</strong>"},
+  {en:"Are they friends?",ru:"Они друзья?",hint:"Вопрос: To Be перед Subject",ex:"Answer: <strong>Yes, they are.</strong> / <strong>No, they aren't.</strong>"},
+  {en:"My name is Asel.",ru:"Меня зовут Асель.",hint:"My = мой/моя — притяжательное",ex:"'My' ставится <strong>перед</strong> именем. My book, My name, My job."},
+  {en:"How are you?",ru:"Как дела?",hint:"Приветственный вопрос",ex:"Answer: <strong>I'm fine, thank you!</strong> / <strong>I'm great!</strong>"},
+  {en:"He is 30 years old.",ru:"Ему 30 лет.",hint:"Возраст с глаголом To Be",ex:"Short: <strong>He's 30.</strong> Не 'He has 30 years'!"},
+  {en:"We are not tired.",ru:"Мы не устали.",hint:"We + are + not = отрицание",ex:"Short: <strong>We aren't tired.</strong> aren't = are not"},
+  {en:"Nice to meet you!",ru:"Приятно познакомиться!",hint:"Фраза при первом знакомстве",ex:"Answer: <strong>Nice to meet you too!</strong>"},
+];
+
+let cardIdx = 0;
+let cardFlipped = false;
+let cardsDone = false;
+let shuffled = [...CARDS];
+
+// progress state: 6 items [cards, t1, t2, t3, t4, speaking]
+const progress = [false,false,false,false,false,false];
+
+function buildDots() {
+  const dc = document.getElementById('cardDots');
+  dc.innerHTML = '';
+  shuffled.forEach((_,i) => {
+    const d = document.createElement('span');
+    d.className = 'dot' + (i===cardIdx?' active':'');
+    dc.appendChild(d);
+  });
+}
+
+function renderCard() {
+  const c = shuffled[cardIdx];
+  document.getElementById('cardCounter').textContent = (cardIdx+1)+' / '+shuffled.length;
+  document.getElementById('cardEn').textContent = c.en;
+  document.getElementById('cardHint').textContent = c.hint;
+  document.getElementById('cardRu').textContent = c.ru;
+  document.getElementById('cardEx').innerHTML = c.ex || '';
+  // reset flip
+  cardFlipped = false;
+  document.getElementById('card3d').classList.remove('flipped');
+  buildDots();
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('card3d').classList.toggle('flipped', cardFlipped);
+}
+
+function nextCard() {
+  if (cardIdx < shuffled.length - 1) {
+    cardIdx++;
+    renderCard();
+  } else if (!cardsDone) {
+    cardsDone = true;
+    markProgress(0);
+    confetti(50);
+    document.getElementById('cardCounter').textContent = '✅ Все карточки пройдены!';
+  }
+}
+
+function prevCard() {
+  if (cardIdx > 0) { cardIdx--; renderCard(); }
+}
+
+function shuffleCards() {
+  shuffled = [...CARDS].sort(() => Math.random()-0.5);
+  cardIdx = 0; cardsDone = false;
+  renderCard();
+}
+
+// ─── MC TASKS ───
+const EXPLAINS = {
+  t1:{ok:'✅ Правильно! "Her" = её (женский род). Her name, her job, her book. Не путай: "his" = его, "her" = её.',no:'❌ "Her" для женского рода (она). His = его, My = мой, Their = их.'},
+  t2:{ok:'✅ Правильно! Вопрос строится: Are (To Be) + you (Subject) + from Almaty? To Be ставится ПЕРВЫМ!',no:'❌ В вопросе To Be (are) идёт ПЕРВЫМ. Правильно: Are you from Almaty?'},
+  t6:{ok:'✅ Правильно! Краткий ответ: No, I am not = No, I\'m not. После "No" можно добавить полный ответ. "Yes, I\'m." — НЕЛЬЗЯ! После Yes сокращение не используем.',no:'❌ Краткий ответ: Yes, I am. / No, I am not. После "Yes" нельзя писать "I\'m" — только полная форма!'},
+};
+const taskPgMap = {t1:'pg1',t2:'pg2',t6:'pg4'};
+const taskDoneMap = {t1:'done1',t2:'done2',t6:'done6'};
+const taskProgIdx = {t1:1,t2:2,t6:4};
+
+function checkMC(tid, chosen, correct, optsId, fbId, pgId) {
+  const opts = document.querySelectorAll('#'+optsId+' .task-opt');
+  opts.forEach(o => o.classList.add('locked'));
+  const isOk = chosen === correct;
+  opts[chosen].classList.add(isOk?'correct':'wrong');
+  if (!isOk) opts[correct].classList.add('reveal');
+  const ex = EXPLAINS[tid];
+  showFb(fbId, isOk, ex?.[isOk?'ok':'no']||'');
+  if (isOk) {
+    confetti(35);
+    const pi = taskProgIdx[tid];
+    if (pi !== undefined) markProgress(pi);
+    document.getElementById(taskDoneMap[tid]||('done'+tid.replace('t',''))).classList.add('show');
+  }
+}
+
+// ─── INPUT TASKS ───
+const inputExplains = {
+  in3:{ok:'✅ Правильно! Отрицание: She is NOT a teacher. Или краткая форма: She isn\'t a teacher. "not" всегда после To Be!',no:'❌ Для отрицания добавь "not" после "is": She is not a teacher. / She isn\'t a teacher.'},
+  in4:{ok:'✅ Правильно! We are from Kazakhstan. "We" (Мы) + "are" (форма To Be). Краткая: We\'re from Kazakhstan.',no:'❌ Правильно: We are from Kazakhstan. "We" требует "are". Не "We is"!'},
+  in5:{ok:'✅ Правильно! Вопрос: Is he a manager? (меняем местами). Краткий ответ: Yes, he is. (без сокращения после Yes!)',no:'❌ Вопрос: Is he a manager? Ответ: Yes, he is. Структура: To Be + Subject + дополнение?'},
+};
+const inputProgIdx = {in3:3,in4:3,in5:3};
+
+function checkInput(inId, answers, fbId, pgId, doneId) {
+  const input = document.getElementById(inId);
+  const val = input.value.trim();
+  if (!val) return;
+  const isOk = answers.some(a => a.toLowerCase().replace(/\s+/g,' ') === val.toLowerCase().replace(/\s+/g,' '));
+  input.classList.add(isOk?'ok':'no');
+  input.disabled = true;
+  if (!isOk) {
+    const hint = document.createElement('div');
+    hint.style.cssText='font-size:12px;color:var(--green);font-weight:700;margin:6px 0';
+    hint.textContent='✓ Правильно: '+answers[0];
+    input.parentNode.insertBefore(hint, input.nextSibling.nextSibling);
+  }
+  const ex = inputExplains[inId];
+  showFb(fbId, isOk, ex?.[isOk?'ok':'no']||'');
+  if (isOk) {
+    confetti(35);
+    const pi = inputProgIdx[inId] ?? 3;
+    markProgress(pi);
+    if (doneId) document.getElementById(doneId)?.classList.add('show');
+  }
+}
+
+function showFb(fbId, isOk, text) {
+  const fb = document.getElementById(fbId);
+  fb.className = 'task-fb show '+(isOk?'ok-fb':'no-fb');
+  fb.innerHTML = `<div class="fb-ico">${isOk?'✅':'❌'}</div><div class="fb-body"><strong>${isOk?'Правильно!':'Не совсем...'}</strong><span>${text}</span></div>`;
+}
+
+// ─── SPEAKING ───
+function toggleSpeaking() {
+  const cb = document.getElementById('spCb');
+  const done = cb.classList.toggle('checked');
+  if (done) { markProgress(5); confetti(60); }
+  else { progress[5]=false; updateTracker(); }
+}
+
+// ─── PROGRESS ───
+function markProgress(idx) {
+  if (progress[idx]) return;
+  progress[idx] = true;
+  updateTracker();
+}
+
+function updateTracker() {
+  const ids = ['pg0','pg1','pg2','pg3','pg4','pg5'];
+  ids.forEach((id,i) => {
+    document.getElementById(id).classList.toggle('done', progress[i]);
+  });
+  const done = progress.filter(Boolean).length;
+  const pct = Math.round(done/6*100);
+  document.getElementById('pctLabel').textContent = pct+'%';
+  document.getElementById('obFill').style.width = pct+'%';
+}
+
+// ─── CONFETTI ───
+function confetti(n) {
+  const wrap = document.getElementById('cfWrap');
+  const cols = ['#0EA5B0','#06D6E3','#F4B942','#10B981','#3B82F6','#F59E0B','#EF4444','#34D399'];
+  for (let i=0;i<n;i++) {
+    const p = document.createElement('div');
+    p.className='cf-p';
+    const s = 6+Math.random()*8;
+    p.style.cssText=`left:${Math.random()*100}vw;background:${cols[~~(Math.random()*cols.length)]};width:${s}px;height:${s}px;border-radius:${Math.random()>.5?'50%':'3px'};animation-delay:${Math.random()*0.5}s;animation-duration:${2+Math.random()*1.5}s`;
+    wrap.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+
+// ─── INIT ───
+renderCard();
+buildDots();
+</script>
+</body>
+</html>
